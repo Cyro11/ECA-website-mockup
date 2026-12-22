@@ -180,6 +180,8 @@ main{position:relative;background:var(--paper)}
 dialog{width:calc(100vw - 24px)}.pro{grid-template-columns:1fr;grid-template-rows:min(46svh,400px) auto;height:auto;max-height:calc(100dvh - 24px)}.pro>img{object-position:50% 22%}.pro>div{padding:24px 22px 26px;gap:16px}.pro h2{padding:0;font-size:2.1rem}.pro .meta{margin-top:6px}.pro .bio{font-size:1.125rem}.pro .in{margin-top:6px}.x{right:0;top:0;background:#fff}
 .film{height:220vh}.sc h1,.sc h2{font-size:clamp(1.7rem,8.6vw,4.4rem);bottom:34px;line-height:1.04}.sc:first-child>img{object-position:44% 50%}
 section.ask{grid-template-columns:1fr;grid-template-rows:minmax(58svh,auto) minmax(42svh,1fr)}.q{padding:100px var(--pad) 22px;gap:22px}.q h1,.q h2{font-size:clamp(2rem,9.4vw,3rem)}.opts{margin-top:20px;gap:0}.opts button{min-height:46px}.fld{margin-top:20px}.doors{flex-direction:column}.doors img{width:100%;height:max(46svh,100%);top:50%;translate:-50% -50%}.doors span,.doors button:first-child span{left:var(--pad);bottom:20px;font-size:1.75rem}.who h1{bottom:calc(59.7% + 62px);font-size:2.3rem}.doors button:first-child{flex-grow:1.35}.ask.start .q{transform:translateY(-101%)}.sheet{padding:30px var(--pad) 40px}.let{font-size:1.25rem}.prog{width:100%;height:4px;transform:scaleX(var(--p,0))}.q .go,.q .back{min-height:44px}
+.sc h1{bottom:138px}.duo{bottom:24px}
+.time em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.time button{padding-right:0;min-height:40px}
 }
 @media(max-width:370px){.nv>.cta{display:none}}
 /* no scroll film when motion is off, or without scripts */
