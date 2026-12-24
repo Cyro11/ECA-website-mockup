@@ -55,22 +55,28 @@ if(matchMedia('(hover:none)').matches){const o=new IntersectionObserver(e=>e.for
 
 // people: the portrait moves the moment it is clicked; the sharper photo follows
 const dl=$('dialog'),shutBy=()=>innerWidth<=640?'inset(0 0 100% 0)':'inset(0 100% 0 0)';
-if(dl){const di=$('.pro>img',dl),tx=$('.pro>div',dl),E='cubic-bezier(.22,.8,.2,1)';let from,busy=false,turn=0;
-  const big=k=>$('.co',k).src.replace(/w=\d+&h=\d+/,'w=1000&h=1250');
-  const path=()=>{const a=from.getBoundingClientRect(),b=di.getBoundingClientRect();return`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`};
+if(dl){const di=$('.pro>img',dl),ini=$('.pro>.ini',dl),tx=$('.pro>div:not(.ini)',dl),inn=$('a.in',dl),E='cubic-bezier(.22,.8,.2,1)';let from,busy=false,turn=0;
+  const photo=k=>$('.co',k);
+  const big=k=>{const s=photo(k);return s?s.src.replace(/w=\d+&h=\d+/,'w=1000&h=1250'):''};
+  const face=()=>from&&from.classList.contains('mono')?ini:di;
+  const path=()=>{const a=from.getBoundingClientRect(),b=face().getBoundingClientRect();return`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`};
+  const link=k=>{const u=k.dataset.in;if(u){inn.hidden=false;inn.href=u;inn.target='_blank';inn.rel='noopener noreferrer';inn.removeAttribute('data-soon')}else{inn.hidden=true;inn.removeAttribute('href');inn.removeAttribute('target');inn.removeAttribute('rel')}};
   $$('button.p').forEach(k=>{
-    k.addEventListener('pointerenter',()=>{new Image().src=big(k)},{once:true});
-    k.onclick=()=>{if(busy||dl.open)return;from=k;const n=++turn,s=$('.co',k);
-      di.src=s.currentSrc||s.src;di.alt='Portrait of '+k.dataset.n;$('h2',dl).textContent=k.dataset.n;$('.meta',dl).textContent=k.dataset.m;$('.bio',dl).textContent=k.dataset.b;
+    k.addEventListener('pointerenter',()=>{const u=big(k);if(u)new Image().src=u},{once:true});
+    k.onclick=()=>{if(busy||dl.open)return;from=k;const n=++turn,s=photo(k),mono=k.classList.contains('mono');
+      $('.pro',dl).classList.toggle('mono',mono);
+      if(mono){di.removeAttribute('src');di.alt='';ini.hidden=false;ini.textContent=k.dataset.i||k.dataset.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+      else{ini.hidden=true;ini.textContent='';di.src=s.currentSrc||s.src;di.alt='Portrait of '+k.dataset.n}
+      $('h2',dl).textContent=k.dataset.n;$('.meta',dl).textContent=k.dataset.m;$('.bio',dl).textContent=k.dataset.b;link(k);
       dl.classList.remove('bye');dl.showModal();
-      const sharp=()=>{const h=new Image();h.src=big(k);h.decode().then(()=>{if(n===turn&&dl.open)di.src=h.src}).catch(()=>{})};
+      const sharp=()=>{if(mono)return;const u=big(k);if(!u)return;const h=new Image();h.src=u;h.decode().then(()=>{if(n===turn&&dl.open)di.src=h.src}).catch(()=>{})};
       if(calm)return sharp();
-      di.animate([{transform:path()},{transform:'none'}],{duration:480,easing:E}).finished.then(sharp,()=>{});
+      face().animate([{transform:path()},{transform:'none'}],{duration:480,easing:E}).finished.then(sharp,()=>{});
       tx.animate([{clipPath:shutBy()},{clipPath:'inset(0)'}],{duration:520,delay:110,easing:E,fill:'backwards'})}});
   const shut=()=>{if(busy||!dl.open)return;turn++;if(calm)return dl.close();busy=true;dl.classList.add('bye');
     tx.animate([{clipPath:'inset(0)'},{clipPath:shutBy()}],{duration:220,easing:'ease-in',fill:'forwards'});
-    const m=di.animate([{transform:'none'},{transform:path()}],{duration:400,delay:90,easing:E,fill:'forwards'});
-    const end=()=>{dl.close();dl.classList.remove('bye');di.getAnimations().concat(tx.getAnimations()).forEach(a=>a.cancel());busy=false};
+    const m=face().animate([{transform:'none'},{transform:path()}],{duration:400,delay:90,easing:E,fill:'forwards'});
+    const end=()=>{dl.close();dl.classList.remove('bye');di.getAnimations().concat(ini.getAnimations(),tx.getAnimations()).forEach(a=>a.cancel());busy=false};
     m.finished.then(end,end)};
   $('.x',dl).onclick=shut;dl.addEventListener('cancel',e=>{e.preventDefault();shut()});dl.onclick=e=>{if(e.target===dl)shut()}}
 
