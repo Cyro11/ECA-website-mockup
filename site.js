@@ -157,7 +157,7 @@ if(cs){const word=$('h1 b',cs);
   const fix=()=>{I.forEach(i=>{i.style.width='';i.style.fontVariationSettings='"wght" 500'});const w=I.map(i=>i.getBoundingClientRect().width);I.forEach((i,k)=>i.style.width=w[k]+'px');R=I.map(i=>{const r=i.getBoundingClientRect();return r.left+r.width/2})};
   const V=I.map(()=>400),go=t=>{I.forEach((i,k)=>{const base=430+230*Math.sin(t/900-k*.55),near=P==null?0:Math.max(0,1-Math.abs(P-R[k])/(innerWidth*.16)),v=base+(800-base)*near;V[k]+=(v-V[k])*.12;i.style.fontVariationSettings=`"wght" ${V[k].toFixed(0)}`});if(!calm)requestAnimationFrame(go)};
   ready.then(()=>{fix();addEventListener('resize',fix);requestAnimationFrame(go)});cs.addEventListener('pointermove',e=>P=e.clientX);cs.addEventListener('pointerleave',()=>P=null);
-  const jo=$('[data-join]',cs),fm=$('form',cs);if(jo){const flip=on=>{cs.classList.toggle('listing',on);setTimeout(()=>(on?$('input',fm):jo).focus({preventScroll:true}),calm?0:420)};jo.onclick=()=>flip(true);$('.quiet',fm).onclick=()=>flip(false);if(location.hash==='#list')cs.classList.add('listing')}}
+  const jo=$('[data-join]',cs),fm=$('form',cs);if(jo){const flip=on=>{cs.classList.toggle('listing',on);if(on&&fm.resetFields&&fm.classList.contains('done'))fm.resetFields();setTimeout(()=>quietFocus(on?$('input',fm):jo),calm?0:420)};jo.onclick=()=>flip(true);$('.quiet',fm).onclick=()=>{if(fm.resetFields)fm.resetFields();flip(false)};if(location.hash==='#list')cs.classList.add('listing')}}
 
 // our own dropdown over a real select, with the keys people expect
 $$('.sel select').forEach(s=>{const w=s.parentNode,lab=$(`label[for="${s.id}"]`),b=document.createElement('button'),u=document.createElement('ul'),O=[...s.options];let at=s.selectedIndex,typed='',tt;
@@ -185,10 +185,16 @@ $$('.drop').forEach(d=>{const i=$('input',d),t=$('.zone b',d),h=$('.zone small',
 if($('.drop'))['dragover','drop'].forEach(n=>addEventListener(n,e=>e.preventDefault()));
 
 // short forms: check, explain, confirm. Nothing is sent from the mockup
+const quietFocus=el=>{if(el)el.focus({preventScroll:true})};
 $$('form.short').forEach((f,n)=>{const m=$('.msg',f);m.id='msg'+n;
+  const again=document.createElement('button');again.type='button';again.className='again';again.textContent='Start again';again.hidden=true;m.after(again);
+  const reset=()=>{f.classList.remove('done');f.style.minHeight='';f.reset();syncSel();m.textContent='';again.hidden=true;$$('[aria-invalid]',f).forEach(i=>i.removeAttribute('aria-invalid'));$$('.drop',f).forEach(d=>{d.classList.remove('has');const rm=$('.rm',d),t=$('.zone b',d),h=$('.zone small',d);if(rm)rm.hidden=true;if(t&&d.dataset.t)t.textContent=d.dataset.t;if(h&&d.dataset.h)h.textContent=d.dataset.h});quietFocus($('input,select,textarea,button',f));f.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})};
+  again.onclick=reset;f.resetFields=reset;
+  $$('.drop',f).forEach(d=>{const t=$('.zone b',d),h=$('.zone small',d);if(t)d.dataset.t=t.textContent;if(h)d.dataset.h=h.textContent});
+  const syncSel=()=>$$('.sel',f).forEach(w=>{const s=$('select',w),b=$('button',w);if(s&&b)b.textContent=s.options[s.selectedIndex].text});
   f.onsubmit=e=>{e.preventDefault();if(f.classList.contains('done'))return;const R=$$('[required]',f),bad=R.find(i=>!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value.trim())));R.forEach(i=>{i.setAttribute('aria-invalid',i===bad);if(i.type!=='file')i===bad?i.setAttribute('aria-describedby',m.id):i.removeAttribute('aria-describedby')});
-    if(bad){m.textContent=bad.type==='email'&&bad.value?'Please enter a full email address so we can reply.':bad.type==='file'?'Please add your resume.':`Please fill in “${bad.labels[0].textContent}”.`;bad.focus();return}
-    f.style.minHeight=f.offsetHeight+'px';f.classList.add('done');m.textContent=f.dataset.ok+' This is a mockup, so nothing was sent or saved.';m.tabIndex=-1;m.focus()};
+    if(bad){m.textContent=bad.type==='email'&&bad.value?'Please enter a full email address so we can reply.':bad.type==='file'?'Please add your resume.':`Please fill in “${bad.labels[0].textContent}”.`;quietFocus(bad);return}
+    f.style.minHeight=f.offsetHeight+'px';f.classList.add('done');m.textContent=f.dataset.ok+' This is a mockup, so nothing was sent or saved.';again.hidden=false;quietFocus(again);m.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
   f.addEventListener('input',e=>{if(!f.classList.contains('done')&&e.target.type!=='file')m.textContent=''})});
 
 // six steps: the page holds while the timeline fills; a click jumps to that step
@@ -232,17 +238,17 @@ if(ask){const qq=$('.qq',ask),bk=$('.back',ask),let_=$('.let'),sheet=$('.sheet')
     const err=el('p','err');err.setAttribute('role','alert');
     const field=(k,lab,o)=>{const d=el('div','fld'),i=el(o.area?'textarea':'input');if(lab){const l=el('label',0,lab);l.htmlFor='f-'+k;d.append(l)}else i.setAttribute('aria-label',s.q);i.id='f-'+k;i.value=A[k]||'';i.placeholder=o.ph||'';if(o.type)i.type=o.type;if(o.auto)i.autocomplete=o.auto;else i.autocomplete='off';i.maxLength=o.area?600:90;if(o.area)i.rows=3;i.oninput=()=>{A[k]=i.value.trim();err.textContent='';letter()};d.append(i);qq.append(d);return i};
     const next=t=>{const b=el('button','go',t);b.type='submit';qq.append(err,b)};
-    if(sent){h.textContent=`Thank you, ${A.name.split(' ')[0]}.`;qq.append(el('p','note','This is a mockup, so your letter was not sent or saved. On the live site it would go to ExecCap.'));const b=el('button','go','Start again');b.type='button';b.onclick=()=>{for(const k in A)delete A[k];sent=false;home()};qq.append(b)}
+    if(sent){h.textContent=`Thank you, ${A.name.split(' ')[0]}.`;qq.append(el('p','note','This is a mockup, so your letter was not sent or saved. On the live site it would go to ExecCap.'));const b=el('button','go','Start again');b.type='button';b.onclick=()=>{for(const k in A)delete A[k];sent=false;home()};qq.append(b);box.classList.add('sent')}
     else if(!s){h.textContent='Does that sound right?';qq.append(el('p','note','Tap any blue words in your letter to change them.'));next('Send the letter')}
     else{h.textContent=s.q;
       if(s.o){const d=el('div','opts');s.o.forEach(([t,v],i)=>{const b=el('button',0,t);b.type='button';b.setAttribute('aria-pressed',A[s.k]===v);b.onclick=()=>{A[s.k]=v;forward()};d.append(b)});qq.append(d)}
       else if(s.k==='reach'){first_=field('email','Email',{type:'email',auto:'email',ph:'dana@example.com'});field('phone','Phone, if you prefer a call',{type:'tel',auto:'tel',ph:'(214) 555-0142'});next('Next')}
       else{first_=field(s.k,'',s);next('Next')}}
-    letter(true);if(focus)first_.focus({preventScroll:innerWidth>640});if(!sheet.matches(':hover'))sheet.scrollTop=sheet.scrollHeight};
+    letter(true);if(focus)quietFocus(first_);if(!sheet.matches(':hover'))sheet.scrollTop=sheet.scrollHeight};
   // the opening screen: the chosen picture fills the page, then makes room for the question and the letter
   const later=(f,ms)=>T.push(setTimeout(f,calm?0:ms));
-  const home=()=>{T.forEach(clearTimeout);T=[];step=0;who.classList.remove('off');who.classList.add('fade');who.offsetWidth;who.classList.remove('fade');
-    later(()=>{box.classList.add('start');sheet.classList.remove('up','gone');sheet.scrollTop=0;doors.classList.remove('go-in');$$('button',doors).forEach(b=>b.classList.remove('pick'));sc();$('button',doors).focus({preventScroll:true})},400)};
+  const home=()=>{T.forEach(clearTimeout);T=[];step=0;sent=false;box.classList.remove('sent');who.classList.remove('off');who.classList.add('fade');who.offsetWidth;who.classList.remove('fade');
+    later(()=>{box.classList.add('start');sheet.classList.remove('up','gone');sheet.scrollTop=0;let_.textContent='';$('.side').style.setProperty('--p','0');pic(0);doors.classList.remove('go-in');$$('button',doors).forEach(b=>b.classList.remove('pick'));if(location.hash)history.replaceState(null,'',location.pathname);scrollTo(0,0);sc();quietFocus($('button',doors))},400)};
   const enter=k=>{if(A.who!==k){const keep={name:A.name,email:A.email,phone:A.phone};for(const q in A)delete A[q];for(const q in keep)if(keep[q])A[q]=keep[q];A.who=k}
     pic({own:0,buy:1,other:2}[k]);step=full()?steps().length:1;view(false)};
   $$('button',doors).forEach(b=>b.onclick=()=>{if(doors.classList.contains('go-in'))return;enter(b.dataset.k);b.classList.add('pick');doors.classList.add('go-in');
@@ -254,10 +260,18 @@ if(ask){const qq=$('.qq',ask),bk=$('.back',ask),let_=$('.let'),sheet=$('.sheet')
   const forward=()=>swap(full()?steps().length:step+1);
   bk.onclick=()=>swap(step-1);
   ask.onsubmit=e=>{e.preventDefault();if(sent)return;const S=steps(),s=S[step],err=$('.err',ask);
-    if(!s){sent=true;pic(3);sheet.classList.add('gone');swap(step);return}
+    if(!s){sent=true;pic(3);sheet.classList.add('gone');scrollTo(0,0);swap(step);return}
     if(s.o)return;
-    if(s.k==='reach'){if(!/^\S+@\S+\.\S+$/.test(A.email||'')){err.textContent='Please enter a full email address so we can reply.';$('#f-email').focus();return}}
-    else if(!A[s.k]){err.textContent=s.k==='name'?'Please tell us your name.':'A few words is enough.';$('.fld :is(input,textarea)',ask).focus();return}
+    if(s.k==='reach'){if(!/^\S+@\S+\.\S+$/.test(A.email||'')){err.textContent='Please enter a full email address so we can reply.';quietFocus($('#f-email'));return}}
+    else if(!A[s.k]){err.textContent=s.k==='name'?'Please tell us your name.':'A few words is enough.';quietFocus($('.fld :is(input,textarea)',ask));return}
     forward()};
   const hs=location.hash.slice(1),inv=hs==='investor',at=inv?'other':hs;if(paths[at]){box.classList.remove('start');who.classList.add('off');sheet.classList.add('up');enter(at);if(inv){A.as='an investor';step=2;view(false)}sc()}}
+
+// pictures: keep a navy/paper slot if a file fails, and never leave a broken-image icon
+const miss=img=>{if(!img||img.dataset.miss)return;img.dataset.miss='1';img.classList.add('miss');const slot=img.closest('figure,.pics,.sc,.lead,.lane,.join-us,.shot,.pair2,article,.doors button,.p,.side,.pro,.logo,.mark');if(slot)slot.classList.add('img-miss')};
+$$('img').forEach(img=>{
+  img.addEventListener('error',()=>miss(img));
+  img.addEventListener('load',()=>{img.classList.remove('miss');delete img.dataset.miss;const slot=img.closest('.img-miss');if(slot&&![...slot.querySelectorAll('img')].some(m=>m.classList.contains('miss')))slot.classList.remove('img-miss')});
+  if(img.getAttribute('src')&&img.complete&&img.naturalWidth===0)miss(img);
+});
 })();
